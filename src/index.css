@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --color-brand-navy: #050B18;
+  --color-brand-gold: #F27D26;
+  --color-brand-dark-gold: #A34A12;
+  --color-brand-glass: rgba(255, 255, 255, 0.05);
+  --color-brand-glass-border: rgba(255, 255, 255, 0.1);
+  
+  --radius-4xl: 2rem;
+  --radius-5xl: 3rem;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-navy text-white antialiased overflow-x-hidden;
+    font-family: 'Inter', 'Noto Sans Arabic', sans-serif;
+  }
+}
+
+.glass-card {
+  @apply bg-brand-glass border border-brand-glass-border;
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, #F27D26 0%, #A34A12 100%);
+}
+
+/* Leaflet Royal Styles */
+.royal-popup .leaflet-popup-content-wrapper {
+  background: #050B18 !important;
+  color: white !important;
+  border: 1px solid rgba(242, 125, 38, 0.3) !important;
+  border-radius: 20px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important;
+}
+
+.royal-popup .leaflet-popup-tip {
+  background: #050B18 !important;
+  border: 1px solid rgba(242, 125, 38, 0.3) !important;
+}
+
+.royal-popup .leaflet-popup-content {
+  margin: 0 !important;
+  width: 220px !important;
+}
+
+.custom-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.gold-text-gradient {
+  @apply bg-clip-text text-transparent;
+  background: linear-gradient(135deg, #EAB308 0%, #854D0E 100%);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-brand-gold/20 rounded-full;
+}
+
+/* Animations */
+@keyframes pulse-gold {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse-gold {
+  animation: pulse-gold 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

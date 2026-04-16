@@ -1,0 +1,143 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.email == "zqbq099@gmail.com";
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.ownerId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function uidUnchanged() {
+      return !('ownerId' in request.resource.data) || request.resource.data.ownerId == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('ownerId' in request.resource.data) || request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidUser(data) {
+      return hasRequiredFields(['name', 'phone', 'balance', 'miningRate']) &&
+             (!('id' in data) || (data.id is string && data.id.size() > 0)) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.phone is string && data.phone.size() > 0 && data.phone.size() < 20 &&
+             data.balance is number && data.balance >= 0 &&
+             data.miningRate is number && data.miningRate >= 0 &&
+             (!('createdAt' in data) || data.createdAt is string);
+    }
+
+    function isValidProperty(data) {
+      return hasRequiredFields(['title', 'price', 'currency', 'location', 'features', 'images', 'ownerId', 'ownerPhone', 'status', 'type', 'createdAt']) &&
+             (!('id' in data) || (data.id is string && data.id.size() > 0)) &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.price is number && data.price >= 0 &&
+             data.currency is string && data.currency.size() > 0 && data.currency.size() < 10 &&
+             data.location is map && data.location.keys().hasAll(['city', 'neighborhood', 'address', 'lat', 'lng']) &&
+             data.features is map && data.features.keys().hasAll(['rooms', 'bathrooms', 'area']) &&
+             data.images is list && data.images.size() > 0 && data.images.size() <= 20 &&
+             data.ownerId is string && data.ownerId.size() > 0 &&
+             data.ownerPhone is string && data.ownerPhone.size() > 0 && data.ownerPhone.size() < 20 &&
+             data.status in ['active', 'archived'] &&
+             data.type is string && data.type.size() > 0 && data.type.size() < 50 &&
+             data.createdAt is string;
+    }
+
+    function isValidComment(data) {
+      return hasRequiredFields(['id', 'propertyId', 'userId', 'userName', 'text', 'rating', 'timestamp']) &&
+             data.id is string && data.id.size() > 0 &&
+             data.propertyId is string && data.propertyId.size() > 0 &&
+             data.userId is string && data.userId.size() > 0 &&
+             data.userName is string && data.userName.size() > 0 && data.userName.size() < 100 &&
+             data.text is string && data.text.size() > 0 && data.text.size() < 1000 &&
+             data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+             data.timestamp is string;
+    }
+
+    function isValidNotification(data) {
+      return hasRequiredFields(['userId', 'title', 'message', 'type', 'timestamp']) &&
+             data.userId is string && data.userId.size() > 0 &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.message is string && data.message.size() > 0 && data.message.size() < 1000 &&
+             data.type in ['transfer', 'reward', 'system'] &&
+             data.timestamp is string;
+    }
+
+    function isValidTransaction(data) {
+      return hasRequiredFields(['userId', 'title', 'amount', 'type', 'timestamp']) &&
+             data.userId is string && data.userId.size() > 0 &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.amount is number &&
+             data.type in ['in', 'out'] &&
+             data.timestamp is string;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && (!('id' in resource.data) || request.resource.data.id == resource.data.id);
+      allow delete: if false; // Users cannot delete their own accounts directly for now
+    }
+
+    match /properties/{propertyId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && (isAdmin() || (isValidProperty(request.resource.data) && uidUnchanged()));
+      allow update: if isAuthenticated() && (
+        isAdmin() ||
+        // Owner can update everything
+        (isDocOwner() && isValidProperty(request.resource.data) && uidNotModified()) ||
+        // Non-owners can only update rating or isGolden
+        (
+          isValidProperty(request.resource.data) &&
+          uidNotModified() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating', 'isGolden'])
+        )
+      );
+      allow delete: if isAdmin() || isDocOwner();
+    }
+
+    match /comments/{commentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidComment(request.resource.data) && request.resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && request.auth.uid == resource.data.userId && isValidComment(request.resource.data) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidNotification(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidTransaction(request.resource.data);
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

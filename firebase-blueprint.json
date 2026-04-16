@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Represents a user in the Ejar platform.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the user." },
+        "name": { "type": "string", "description": "User's full name." },
+        "phone": { "type": "string", "description": "User's phone number." },
+        "avatar": { "type": "string", "description": "URL to the user's avatar image." },
+        "rank": { "type": "string", "description": "User's rank title." },
+        "rankLevel": { "type": "string", "description": "User's rank level (e.g., L1)." },
+        "balance": { "type": "number", "description": "User's Qirsh balance." },
+        "miningRate": { "type": "number", "description": "User's current mining rate." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp when the user was created." }
+      },
+      "required": ["id", "name", "phone", "balance", "miningRate", "createdAt"]
+    },
+    "Property": {
+      "title": "Property",
+      "description": "Represents a real estate property listing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the property." },
+        "title": { "type": "string", "description": "Title of the property listing." },
+        "description": { "type": "string", "description": "Detailed description of the property." },
+        "price": { "type": "number", "description": "Price in local currency." },
+        "currency": { "type": "string", "description": "Currency code (e.g., ر.ي)." },
+        "usdPrice": { "type": "number", "description": "Price in USD." },
+        "location": {
+          "type": "object",
+          "properties": {
+            "city": { "type": "string" },
+            "neighborhood": { "type": "string" },
+            "address": { "type": "string" },
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          },
+          "required": ["city", "neighborhood", "address", "lat", "lng"]
+        },
+        "features": {
+          "type": "object",
+          "properties": {
+            "rooms": { "type": "number" },
+            "bathrooms": { "type": "number" },
+            "area": { "type": "number" }
+          },
+          "required": ["rooms", "bathrooms", "area"]
+        },
+        "images": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Array of image URLs."
+        },
+        "ownerId": { "type": "string", "description": "ID of the user who owns the listing." },
+        "ownerPhone": { "type": "string", "description": "Phone number of the owner." },
+        "status": { "type": "string", "enum": ["active", "archived"], "description": "Status of the listing." },
+        "views": { "type": "number", "description": "Number of views." },
+        "likes": { "type": "number", "description": "Number of likes." },
+        "type": { "type": "string", "description": "Type of property (e.g., VILLA, APARTMENT)." },
+        "isGolden": { "type": "boolean", "description": "Whether the property is a golden ad." },
+        "rating": { "type": "number", "description": "Average rating." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp when the property was created." }
+      },
+      "required": ["id", "title", "price", "currency", "location", "features", "images", "ownerId", "ownerPhone", "status", "type", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Represents a comment on a property.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the comment." },
+        "propertyId": { "type": "string", "description": "ID of the property this comment belongs to." },
+        "userId": { "type": "string", "description": "ID of the user who made the comment." },
+        "userName": { "type": "string", "description": "Name of the user." },
+        "userAvatar": { "type": "string", "description": "Avatar URL of the user." },
+        "text": { "type": "string", "description": "The comment text." },
+        "rating": { "type": "number", "description": "Rating given in the comment." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Timestamp when the comment was made." }
+      },
+      "required": ["id", "propertyId", "userId", "userName", "text", "rating", "timestamp"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Represents a notification for a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the notification." },
+        "userId": { "type": "string", "description": "ID of the user this notification belongs to." },
+        "title": { "type": "string", "description": "Title of the notification." },
+        "message": { "type": "string", "description": "Message body." },
+        "type": { "type": "string", "enum": ["transfer", "reward", "system"], "description": "Type of notification." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Timestamp when the notification was created." }
+      },
+      "required": ["id", "userId", "title", "message", "type", "timestamp"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Represents a transaction in the user's wallet.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the transaction." },
+        "userId": { "type": "string", "description": "ID of the user this transaction belongs to." },
+        "title": { "type": "string", "description": "Title of the transaction." },
+        "amount": { "type": "number", "description": "Amount of the transaction (can be negative)." },
+        "type": { "type": "string", "enum": ["in", "out"], "description": "Type of transaction (incoming or outgoing)." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Timestamp when the transaction occurred." }
+      },
+      "required": ["id", "userId", "title", "amount", "type", "timestamp"]
+    }
+  },
+  "firestore": {
+    "users": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Collection of users."
+    },
+    "properties": {
+      "schema": { "$ref": "#/entities/Property" },
+      "description": "Collection of properties."
+    },
+    "comments": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Collection of comments."
+    },
+    "notifications": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Collection of notifications."
+    },
+    "transactions": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Collection of transactions."
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "ايجار - الفخامة العقارية",
+  "description": "منصة عقارية ذكية متكاملة بنظام التعدين والذكاء الاصطناعي",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
