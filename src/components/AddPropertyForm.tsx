@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Sparkles, MapPin, Image as ImageIcon, PenTool, Send, CheckCircle2, Wand2, Star, Navigation } from 'lucide-react';
+import { X, Sparkles, MapPin, Image as ImageIcon, PenTool, Send, CheckCircle2, Wand2, Star, Navigation, ChevronRight } from 'lucide-react';
 import { useStore, Property } from '../store/useStore';
 import { generateRoyalDescription } from '../services/geminiService';
 
@@ -168,17 +168,23 @@ export function AddPropertyForm() {
         <div className="min-h-screen p-6 pb-20">
           {/* Header */}
           <div className="flex justify-between items-center mb-8">
-            <div className="space-y-1">
+            <button 
+              onClick={() => step > 1 ? setStep(step - 1) : setAddProperty(false)} 
+              className="flex items-center gap-2 p-2 hover:bg-white/5 rounded-xl transition-all text-white/40 hover:text-white group"
+              title="عوودة للخلف"
+            >
+              <ChevronRight className="w-8 h-8 group-hover:-translate-x-1 transition-transform" />
+              <span className="text-xs font-black uppercase tracking-widest hidden md:block">{step > 1 ? 'الخطوة السابقة' : 'رجوع'}</span>
+            </button>
+
+            <div className="text-end space-y-1">
               <h1 className="text-2xl font-black text-brand-gold">إضافة عقار</h1>
-              <div className="flex gap-1">
+              <div className="flex gap-1 justify-end">
                 {[1, 2, 3, 4].map(s => (
                   <div key={s} className={`h-1 rounded-full transition-all ${s <= step ? 'w-6 bg-brand-gold' : 'w-2 bg-white/10'}`} />
                 ))}
               </div>
             </div>
-            <button onClick={() => setAddProperty(false)} className="p-2 text-white/40 hover:text-white">
-              <X className="w-8 h-8" />
-            </button>
           </div>
 
           {isSuccess ? (

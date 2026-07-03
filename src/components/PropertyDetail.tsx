@@ -125,14 +125,16 @@ export function PropertyDetail({ property, onClose }: PropertyDetailProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[3000] bg-brand-navy flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[5000] bg-brand-navy flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="p-6 flex items-center justify-between z-10">
+      <div className="p-6 flex items-center justify-between z-10 bg-brand-navy/80 backdrop-blur-md border-b border-white/5">
         <button 
           onClick={onClose}
-          className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-white/60 hover:text-white border border-white/5"
+          className="flex items-center gap-2 p-2 hover:bg-white/5 rounded-xl transition-all text-white/60 hover:text-white group"
+          title="عودة للخلف"
         >
-          <X className="w-6 h-6" />
+          <ChevronRight className="w-8 h-8 group-hover:-translate-x-1 transition-transform" />
+          <span className="text-[10px] font-black uppercase tracking-widest hidden md:block">رجوع</span>
         </button>
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 gold-gradient rounded-lg flex items-center justify-center p-1">
@@ -154,7 +156,12 @@ export function PropertyDetail({ property, onClose }: PropertyDetailProps) {
               exit={{ opacity: 0 }}
               className="w-full h-full object-cover" 
               alt={property.title} 
-              referrerPolicy="no-referrer"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                if (!target.src.includes('1564013799919')) {
+                  target.src = 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80';
+                }
+              }}
             />
           </AnimatePresence>
           
@@ -411,7 +418,7 @@ export function PropertyDetail({ property, onClose }: PropertyDetailProps) {
       </div>
 
       {/* Bottom Fixed Bar */}
-      <div className="fixed bottom-0 inset-x-0 p-6 z-[3010] bg-brand-navy border-t border-white/10">
+      <div className="absolute bottom-0 inset-x-0 p-6 z-[6000] bg-brand-navy border-t border-white/10">
         <div className="flex items-center justify-between gap-6">
           <div className="space-y-1">
             <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.2em]">سعر الإيجار</p>

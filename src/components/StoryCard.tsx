@@ -151,7 +151,6 @@ export const StoryCard = forwardRef<StoryCardRef, { property: Property }>(({ pro
             className="w-full h-full object-cover" 
             alt="" 
             crossOrigin="anonymous"
-            referrerPolicy="no-referrer"
           />
           <div className="absolute inset-0 bg-black/60" />
         </div>
@@ -175,7 +174,6 @@ export const StoryCard = forwardRef<StoryCardRef, { property: Property }>(({ pro
                 className="w-full h-full object-contain" 
                 alt="Logo" 
                 crossOrigin="anonymous"
-                referrerPolicy="no-referrer"
               />
             </div>
           </div>

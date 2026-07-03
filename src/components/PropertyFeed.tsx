@@ -61,8 +61,13 @@ export function PropertyCard({ property, viewMode }: { property: Property, viewM
           src={property.images?.[0] || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80'} 
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           alt={property.title}
-          referrerPolicy="no-referrer"
           onClick={(e) => handleInteraction(e)}
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            if (!target.src.includes('1564013799919')) {
+              target.src = 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80';
+            }
+          }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/80 via-transparent to-transparent pointer-events-none" />
         
@@ -108,15 +113,20 @@ export function PropertyCard({ property, viewMode }: { property: Property, viewM
       <motion.div 
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
-        className={`relative w-full h-[85vh] snap-start overflow-hidden rounded-[40px] border-4 transition-all duration-500 ${property.isGolden ? 'border-brand-gold shadow-[0_0_40px_rgba(242,125,38,0.2)]' : 'border-brand-gold/20'}`}
+        className={`relative w-full h-[90vh] snap-start overflow-hidden rounded-[40px] border-4 transition-all duration-500 ${property.isGolden ? 'border-brand-gold shadow-[0_0_40px_rgba(242,125,38,0.2)]' : 'border-brand-gold/20'}`}
       >
         {/* Background Image */}
         <img 
           src={property.images?.[0] || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80'} 
           className="absolute inset-0 w-full h-full object-cover cursor-pointer"
           alt={property.title}
-          referrerPolicy="no-referrer"
           onClick={(e) => handleInteraction(e)}
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            if (!target.src.includes('1564013799919')) {
+              target.src = 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80';
+            }
+          }}
         />
         
         {/* Heart Animations Overlay */}
@@ -164,69 +174,78 @@ export function PropertyCard({ property, viewMode }: { property: Property, viewM
           </button>
         </div>
 
-      {/* Floating Action Buttons (Left) */}
-      <div className="absolute left-8 bottom-40 flex flex-col gap-4">
-        <button 
-          onClick={() => toggleFavorite(property.id)}
-          className={`w-14 h-14 bg-white/5 border border-white/5 rounded-2xl flex items-center justify-center transition-all ${isFavorite ? 'bg-brand-gold text-brand-navy' : 'text-white hover:bg-brand-gold hover:text-brand-navy'}`}
-        >
-          <Heart className={`w-6 h-6 ${isFavorite ? 'fill-current' : ''}`} />
-        </button>
-        <button 
-          onClick={() => setViewMode('grid')}
-          className="w-14 h-14 bg-white/5 border border-white/5 rounded-2xl flex items-center justify-center text-white hover:bg-brand-gold hover:text-brand-navy transition-all"
-        >
-          <Grid className="w-6 h-6" />
-        </button>
-      </div>
-
       {/* Bottom Info Overlay */}
-      <div className="absolute bottom-0 left-0 right-0 p-10 space-y-6 pointer-events-none">
-        <div className="space-y-2 pointer-events-auto relative">
-          {/* Price Badge - Floating above title */}
-          <div className="inline-block bg-brand-gold px-4 py-1.5 rounded-xl text-[10px] font-black text-brand-navy shadow-lg mb-2">
-            {property.price.toLocaleString()} {property.currency}
+      <div className="absolute bottom-0 left-0 right-0 p-8 pb-12 pointer-events-none">
+        <div className="bg-gradient-to-t from-brand-navy via-brand-navy/60 to-transparent absolute inset-0 -top-20 pointer-events-none" />
+        
+        <div className="relative z-10 space-y-3 pointer-events-auto">
+          {/* Price & Tag */}
+          <div className="flex items-center gap-2">
+            <div className="bg-brand-gold px-3 py-1 rounded-lg text-[10px] font-black text-brand-navy shadow-lg shadow-brand-gold/20">
+              {property.price.toLocaleString()} {property.currency}
+            </div>
+            <span className="text-[10px] font-black text-brand-gold/60 uppercase tracking-widest">{property.type}</span>
           </div>
           
-          <h2 className="text-5xl font-black tracking-tighter leading-tight text-white drop-shadow-2xl">
+          {/* Title */}
+          <h2 className="text-3xl font-black text-white leading-tight drop-shadow-2xl">
             {property.title}
           </h2>
           
+          {/* Location */}
           <button 
             onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.location.address)}`, '_blank')}
-            className="flex items-center gap-2 text-brand-gold font-bold hover:underline"
+            className="flex items-center gap-2 text-brand-gold/80 hover:text-brand-gold group transition-colors"
           >
             <MapPin className="w-4 h-4" />
-            <span className="text-sm">{property.location.address}</span>
+            <span className="text-xs font-bold leading-none">{property.location.address}</span>
           </button>
         </div>
 
-        {/* Floating Call & Add Buttons */}
-        <div className="flex justify-center items-center gap-6 pointer-events-auto relative pt-4">
-          <div className="flex flex-col items-center gap-2">
+        {/* Action Buttons Row */}
+        <div className="relative z-10 flex items-center justify-between mt-8 pointer-events-auto">
+          <div className="flex gap-4">
+             <button 
+              onClick={() => toggleFavorite(property.id)}
+              className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all border ${isFavorite ? 'bg-brand-gold text-brand-navy border-brand-gold' : 'bg-white/5 border-white/10 text-white'}`}
+            >
+              <Heart className={`w-6 h-6 ${isFavorite ? 'fill-current' : ''}`} />
+            </button>
+             <button 
+              onClick={() => setViewMode('grid')}
+              className="w-14 h-14 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center text-white"
+            >
+              <Grid className="w-6 h-6" />
+            </button>
+          </div>
+
+          <div className="flex flex-col items-center gap-1">
             <button 
               onClick={() => setTaqiyaCall(true)}
-              className="w-24 h-24 gold-gradient rounded-full flex items-center justify-center text-brand-navy shadow-[0_0_50px_rgba(242,125,38,0.3)] hover:scale-110 transition-transform"
+              className="w-20 h-20 gold-gradient rounded-full flex items-center justify-center text-brand-navy shadow-xl shadow-brand-gold/30 hover:scale-105 transition-transform"
             >
-              <Phone className="w-10 h-10 fill-current" />
+              <Phone className="w-9 h-9 fill-current" />
             </button>
-            <span className="text-[10px] font-black text-brand-gold uppercase tracking-widest">تقيّة</span>
+            <span className="text-[8px] font-black text-brand-gold uppercase tracking-[0.2em] mt-1">اتصال تقيّة</span>
           </div>
-          <button 
-            onClick={() => setAddProperty(true)}
-            className="w-16 h-16 bg-brand-gold rounded-full flex items-center justify-center text-brand-navy hover:scale-110 transition-transform absolute right-0"
-          >
-            <Plus className="w-8 h-8" />
-          </button>
         </div>
       </div>
 
-      {/* Brand Mark */}
+      {/* Floating Add Button & Brand Mark */}
+      <div className="absolute top-1/2 -translate-y-1/2 right-4 flex flex-col gap-4 z-20">
+        <button 
+          onClick={() => setAddProperty(true)}
+          className="w-12 h-12 bg-brand-gold rounded-full flex items-center justify-center text-brand-navy shadow-lg shadow-brand-gold/40 hover:scale-110 transition-transform"
+        >
+          <Plus className="w-6 h-6" />
+        </button>
+      </div>
+
       <button 
         onClick={() => alert('إيجار الفاخرة - منصة العقارات الأولى في اليمن')}
-        className="absolute bottom-8 left-8 hover:scale-110 transition-transform"
+        className="absolute bottom-8 left-8 z-20 hover:scale-110 transition-transform"
       >
-        <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center border-2 border-brand-gold/20 overflow-hidden">
+        <div className="w-12 h-12 bg-brand-navy rounded-full flex items-center justify-center border-2 border-brand-gold/30 overflow-hidden">
           <img src={useStore.getState().logoUrl} className="w-full h-full object-cover" alt="Logo" />
         </div>
       </button>
@@ -264,7 +283,7 @@ export function PropertyFeed() {
   ];
 
   return (
-    <div className={`relative ${viewMode === 'list' ? 'snap-y snap-mandatory' : ''}`}>
+    <div className={`relative pb-24 pt-4 ${viewMode === 'list' ? 'snap-y snap-mandatory' : ''}`}>
       {viewMode === 'map' ? (
         <div className="h-[calc(100vh-100px)]">
           <MapView />

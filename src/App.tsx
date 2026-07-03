@@ -15,12 +15,19 @@ import { ToastContainer } from './components/ToastContainer';
 import { motion, AnimatePresence } from 'motion/react';
 
 export default function App() {
-  const { activeTab, isTaqiyaCallOpen, isAddPropertyOpen, user, initializeAuth, language } = useStore();
+  const { activeTab, isTaqiyaCallOpen, isAddPropertyOpen, user, initializeAuth, language, theme } = useStore();
 
   useEffect(() => {
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = language;
   }, [language]);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('ejar-theme') as 'light' | 'dark' | null;
+    if (savedTheme) {
+      useStore.setState({ theme: savedTheme });
+    }
+  }, []);
 
   useEffect(() => {
     initializeAuth();
@@ -57,7 +64,7 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen bg-brand-navy text-white selection:bg-brand-gold selection:text-brand-navy">
+    <div className={`relative min-h-screen ${theme === 'dark' ? 'dark bg-brand-navy text-white' : 'bg-slate-50 text-slate-900'} selection:bg-brand-gold selection:text-brand-navy transition-colors duration-300`}>
       <ConfirmModal />
       <ToastContainer />
       {/* Background Elements */}
@@ -68,11 +75,7 @@ export default function App() {
 
       <Header />
       
-      <div className="sticky top-[110px] z-40">
-        <StoriesBar />
-      </div>
-
-      <main className="relative z-10">
+      <main className="relative z-10 w-full" style={{ height: 'calc(100vh - 110px)' }}>
         <AnimatePresence mode="wait">
           {activeTab === 'feed' && (
             <motion.div
@@ -80,7 +83,11 @@ export default function App() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
+              className="h-full overflow-y-auto snap-y snap-mandatory hide-scrollbar relative pb-32"
             >
+              <div className="z-40 bg-brand-navy/95 backdrop-blur-md border-b border-brand-gold/10">
+                <StoriesBar />
+              </div>
               <PropertyFeed />
             </motion.div>
           )}

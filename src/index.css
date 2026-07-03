@@ -2,19 +2,36 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  --color-brand-navy: #050B18;
+  --color-brand-navy: var(--bg-navy);
   --color-brand-gold: #F27D26;
   --color-brand-dark-gold: #A34A12;
-  --color-brand-glass: rgba(255, 255, 255, 0.05);
-  --color-brand-glass-border: rgba(255, 255, 255, 0.1);
+  --color-brand-glass: var(--glass-bg);
+  --color-brand-glass-border: var(--glass-border);
+  --color-text-main: var(--text-color);
   
   --radius-4xl: 2rem;
   --radius-5xl: 3rem;
 }
 
+:root {
+  --bg-navy: #f8fafc;
+  --text-color: #050B18;
+  --glass-bg: rgba(0, 0, 0, 0.05);
+  --glass-border: rgba(0, 0, 0, 0.1);
+  --header-bg: #ffffff;
+}
+
+.dark {
+  --bg-navy: #050B18;
+  --text-color: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --header-bg: #050B18;
+}
+
 @layer base {
   body {
-    @apply bg-brand-navy text-white antialiased overflow-x-hidden;
+    @apply bg-brand-navy text-text-main antialiased overflow-x-hidden transition-colors duration-300;
     font-family: 'Inter', 'Noto Sans Arabic', sans-serif;
   }
 }

@@ -7,7 +7,7 @@ import {
 import { useStore } from '../store/useStore';
 
 export function SideMenu() {
-  const { isMenuOpen, toggleMenu, user, setActiveTab } = useStore();
+  const { isMenuOpen, toggleMenu, user, setActiveTab, theme } = useStore();
 
   if (!isMenuOpen) return null;
 
@@ -19,24 +19,24 @@ export function SideMenu() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={toggleMenu}
-          className="absolute inset-0 bg-brand-navy/60"
+          className="absolute inset-0 bg-brand-navy/60 backdrop-blur-sm"
         />
         
         <motion.div 
           initial={{ x: '100%' }}
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
-          className="relative w-full max-w-[320px] h-full bg-brand-navy border-r border-white/5 flex flex-col"
+          className={`relative w-full max-w-[320px] h-full flex flex-col border-r transition-colors duration-300 ${theme === 'dark' ? 'bg-brand-navy border-white/5' : 'bg-white border-slate-200'}`}
         >
           {/* Header */}
           <div className="p-8 flex justify-between items-center">
             <button 
               onClick={() => { setActiveTab('profile'); toggleMenu(); }}
-              className="p-2 text-brand-gold hover:bg-white/5 rounded-xl transition-all"
+              className={`p-2 rounded-xl transition-all ${theme === 'dark' ? 'text-brand-gold hover:bg-white/5' : 'text-brand-gold hover:bg-slate-100'}`}
             >
               <Settings className="w-6 h-6" />
             </button>
-            <button onClick={toggleMenu} className="p-2 text-white/40 hover:text-white">
+            <button onClick={toggleMenu} className={theme === 'dark' ? 'text-white/40 hover:text-white' : 'text-slate-400 hover:text-slate-600'}>
               <X className="w-8 h-8" />
             </button>
           </div>
@@ -45,11 +45,11 @@ export function SideMenu() {
           <div className="px-8 pb-8">
             <button 
               onClick={() => { setActiveTab('profile'); toggleMenu(); }}
-              className="w-full text-right bg-white/5 rounded-[32px] p-6 border-2 border-brand-gold/20 relative overflow-hidden group hover:bg-white/10 transition-all"
+              className={`w-full text-right rounded-[32px] p-6 border-2 relative overflow-hidden group transition-all ${theme === 'dark' ? 'bg-white/5 border-brand-gold/20' : 'bg-slate-50 border-slate-200'}`}
             >
               <div className="absolute top-0 right-0 w-32 h-32 bg-brand-gold/5 blur-3xl -translate-y-1/2 translate-x-1/2" />
               
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 relative z-10 text-text-main">
                 <div className="relative">
                   <img src={user?.avatar} className="w-16 h-16 rounded-3xl border-2 border-brand-gold object-cover" />
                   <div className="absolute -top-2 -right-2 w-8 h-8 gold-gradient rounded-xl flex items-center justify-center text-brand-navy shadow-lg">
@@ -82,6 +82,14 @@ export function SideMenu() {
           <div className="flex-1 px-4 space-y-2">
             <p className="px-4 text-[10px] font-black text-brand-gold uppercase tracking-[0.3em] mb-4">التنقل الرئيسي</p>
             
+            {user?.isAdmin && (
+              <MenuButton 
+                primary
+                icon={<ShieldAlert className="w-6 h-6" />} 
+                label="غرفة العمليات" 
+                onClick={() => { setActiveTab('admin'); toggleMenu(); }} 
+              />
+            )}
             <MenuButton 
               icon={<Home className="w-6 h-6" />} 
               label="الرئيسية" 
@@ -103,13 +111,6 @@ export function SideMenu() {
               badge="4"
               onClick={() => { setActiveTab('my-ads'); toggleMenu(); }} 
             />
-            {user?.isAdmin && (
-              <MenuButton 
-                icon={<ShieldCheck className="w-6 h-6" />} 
-                label="غرفة العمليات" 
-                onClick={() => { setActiveTab('admin'); toggleMenu(); }} 
-              />
-            )}
           </div>
 
           {/* Logout */}
@@ -131,15 +132,16 @@ export function SideMenu() {
   );
 }
 
-function MenuButton({ icon, label, onClick, badge }: { icon: any, label: string, onClick: () => void, badge?: string }) {
+function MenuButton({ icon, label, onClick, badge, primary }: { icon: any, label: string, onClick: () => void, badge?: string, primary?: boolean }) {
+  const theme = useStore(state => state.theme);
   return (
     <button 
       onClick={onClick}
-      className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 transition-all group"
+      className={`w-full flex items-center justify-between p-4 rounded-2xl transition-all group ${primary ? 'gold-gradient text-brand-navy shadow-xl shadow-brand-gold/20 my-4' : (theme === 'dark' ? 'hover:bg-white/5' : 'hover:bg-slate-50')}`}
     >
       <div className="flex items-center gap-4">
-        <div className="text-white/20 group-hover:text-brand-gold transition-colors">{icon}</div>
-        <span className="font-bold text-lg text-white/80 group-hover:text-white">{label}</span>
+        <div className={`${primary ? 'text-brand-navy' : (theme === 'dark' ? 'text-white/20 group-hover:text-brand-gold' : 'text-slate-400 group-hover:text-brand-gold')} transition-colors`}>{icon}</div>
+        <span className={`font-bold text-lg ${primary ? 'text-brand-navy' : (theme === 'dark' ? 'text-white/80 group-hover:text-white' : 'text-slate-700 group-hover:text-slate-900')}`}>{label}</span>
       </div>
       <div className="flex items-center gap-2">
         {badge && (

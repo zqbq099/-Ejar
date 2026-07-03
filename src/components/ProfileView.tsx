@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  Wallet, Plus, ArrowUpRight, ArrowDownLeft, 
+  Wallet, Plus, ArrowUpRight, ArrowDownLeft, Moon, Sun,
   Settings, User as UserIcon, Share2, Globe, Crown, ShieldCheck, ChevronRight,
   X, Sparkles, TrendingUp, Calendar, Heart, XCircle
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
 export function ProfileView() {
-  const { user, setActiveTab, activeTab, properties, favorites, updateBalance, coinLogoUrl, unclaimedMining } = useStore();
+  const { user, setActiveTab, activeTab, properties, favorites, updateBalance, coinLogoUrl, unclaimedMining, theme, toggleTheme } = useStore();
   const [activeSubTab, setActiveSubTab] = useState<'general' | 'performance' | 'wallet' | 'ads' | 'notifications' | 'favorites'>('wallet');
   const [showRecharge, setShowRecharge] = useState(false);
 
@@ -32,32 +32,39 @@ export function ProfileView() {
   }, [activeTab]);
 
   return (
-    <div className="min-h-screen bg-brand-navy pb-32">
-      {/* Back Button */}
-      <div className="px-6 pt-8">
+    <div className="min-h-screen bg-brand-navy pb-32 transition-colors duration-300">
+      {/* Back Button & Theme Toggle */}
+      <div className="px-6 pt-8 flex items-center justify-between">
         <button 
           onClick={() => setActiveTab('feed')}
-          className="flex items-center gap-2 text-brand-gold font-black uppercase tracking-[0.2em] text-[10px] hover:bg-white/5 p-2 rounded-xl transition-all"
+          className="flex items-center gap-2 text-brand-gold font-black uppercase tracking-[0.2em] text-[10px] hover:bg-brand-glass p-2 rounded-xl transition-all"
         >
           <ChevronRight className="w-4 h-4" />
           العودة للرئيسية
+        </button>
+
+        <button 
+          onClick={toggleTheme}
+          className={`p-3 rounded-2xl flex items-center gap-2 transition-all border shadow-lg ${theme === 'dark' ? 'bg-white/5 border-white/10 text-brand-gold' : 'bg-white border-slate-200 text-slate-800'}`}
+        >
+          {theme === 'dark' ? <Moon className="w-5 h-5 fill-current" /> : <Sun className="w-5 h-5" />}
+          <span className="text-[10px] font-black uppercase tracking-widest">{theme === 'dark' ? 'الوضع الليلي' : 'الوضع النهاري'}</span>
         </button>
       </div>
 
       {/* Header Profile Card */}
       <div className="p-6 pt-12">
-        <div className="bg-brand-navy rounded-[40px] p-8 border-2 border-brand-gold/20 relative overflow-hidden shadow-2xl shadow-brand-gold/5">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-brand-gold/5 blur-[100px] -translate-y-1/2 translate-x-1/2" />
+        <div className={`rounded-[40px] p-8 border-2 relative overflow-hidden shadow-2xl transition-all duration-300 ${theme === 'dark' ? 'bg-brand-navy border-brand-gold/20 shadow-brand-gold/5' : 'bg-white border-slate-200 shadow-slate-200'}`}>
+          <div className="absolute top-0 right-0 w-64 h-64 bg-brand-gold/10 blur-[100px] -translate-y-1/2 translate-x-1/2" />
           
-          <div className="flex items-start justify-between mb-8 relative z-10">
+          <div className="flex items-start justify-between mb-8 relative z-10 text-text-main">
             <div className="space-y-4">
               <div className="bg-brand-gold/10 border border-brand-gold/30 px-4 py-1.5 rounded-xl inline-block">
                 <p className="text-[10px] font-black text-brand-gold uppercase tracking-[0.2em]">{user?.rank || 'ساعي دولي'}</p>
-                <p className="text-[8px] font-bold text-white/30 uppercase tracking-widest">{user?.rankLevel || 'Rank Level L1'}</p>
               </div>
               <div className="space-y-1">
-                <h2 className="text-5xl font-black tracking-tighter text-white">{user?.name}</h2>
-                <p className="text-sm font-bold text-white/40 tracking-wider">{user?.phone}</p>
+                <h2 className="text-5xl font-black tracking-tighter">{user?.name}</h2>
+                <p className="text-sm font-bold opacity-40 tracking-wider">{user?.phone}</p>
               </div>
             </div>
             <div className="w-20 h-20 gold-gradient rounded-3xl flex items-center justify-center text-brand-navy shadow-xl shadow-brand-gold/20">

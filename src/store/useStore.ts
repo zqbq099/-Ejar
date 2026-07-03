@@ -6,6 +6,7 @@ import {
 } from 'firebase/firestore';
 import { signInAnonymously, signOut, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider } from 'firebase/auth';
 import { TRANSLATIONS } from '../app/lib/data';
+import { HunterResult } from '../services/geminiService';
 
 export interface User {
   id: string;
@@ -101,7 +102,7 @@ interface AppState {
   comments: Comment[];
   favorites: string[];
   selectedProperty: Property | null;
-  activeTab: 'feed' | 'profile' | 'mining' | 'favorites' | 'my-ads';
+  activeTab: 'feed' | 'profile' | 'mining' | 'favorites' | 'my-ads' | 'admin';
   isMenuOpen: boolean;
   isTaqiyaCallOpen: boolean;
   isAddPropertyOpen: boolean;
@@ -111,13 +112,19 @@ interface AppState {
   searchQuery: string;
   locationFilter: string;
   viewMode: 'list' | 'grid' | 'map';
+  theme: 'light' | 'dark';
   logoUrl: string;
   coinLogoUrl: string;
   language: 'ar' | 'en' | 'bn';
   unclaimedMining: number;
   confirmDialog: ConfirmDialogState;
   toasts: ToastMessage[];
+  hunterQueue: HunterResult[];
   
+  addToHunterQueue: (results: HunterResult[]) => void;
+  removeFromHunterQueue: (id: string) => void;
+  publishFromQueue: (id: string, finalData: Partial<Property>) => Promise<void>;
+  updatePropertyStatus: (id: string, status: Property['status']) => Promise<void>;
   setUser: (user: User) => void;
   setActiveTab: (tab: AppState['activeTab']) => void;
   toggleMenu: () => void;
@@ -130,6 +137,7 @@ interface AppState {
   toggleFavorite: (propertyId: string) => void;
   addProperty: (property) => void;
   updateBalance: (amount: number) => void;
+  toggleTheme: () => void;
   setViewMode: (mode: AppState['viewMode']) => void;
   setLanguage: (lang: 'ar' | 'en' | 'bn') => void;
   t: (key: string) => string;
@@ -260,12 +268,52 @@ export const useStore = create<AppState>((set, get) => ({
   searchQuery: '',
   locationFilter: '',
   viewMode: 'list',
+  theme: 'light',
   logoUrl: 'https://img.icons8.com/fluency/96/real-estate.png',
   coinLogoUrl: 'https://img.icons8.com/fluency/96/gold-bars.png',
   language: 'ar',
   unclaimedMining: 0,
   confirmDialog: { isOpen: false, title: '', message: '' },
   toasts: [],
+  hunterQueue: [],
+
+  addToHunterQueue: (results) => set(state => ({ hunterQueue: [...state.hunterQueue, ...results] })),
+  removeFromHunterQueue: (id) => set(state => ({ hunterQueue: state.hunterQueue.filter(h => h.id !== id) })),
+  
+  publishFromQueue: async (id, finalData) => {
+    const item = get().hunterQueue.find(h => h.id === id);
+    if (!item) return;
+    
+    // Convert HunterResult to Property
+    const newProperty = {
+      title: finalData.title || item.title,
+      description: finalData.description || item.description,
+      price: finalData.price || item.price,
+      currency: 'ر.ي',
+      usdPrice: Math.floor((finalData.price || item.price) / 250),
+      location: finalData.location || item.location,
+      features: finalData.features || item.features,
+      images: [finalData.imageUrl || item.imageUrl],
+      ownerId: get().user?.id || 'admin',
+      ownerPhone: finalData.ownerPhone || item.ownerPhone || '',
+      status: 'active' as const,
+      views: 0,
+      likes: 0,
+      type: 'VILLA', // Default or guess
+      comments: [],
+      rating: 0,
+      createdAt: new Date().toISOString()
+    };
+    
+    await addDoc(collection(db, 'properties'), newProperty);
+    get().removeFromHunterQueue(id);
+    get().addToast('تم اعتماد ونشر العقار بنجاح!', 'success');
+  },
+
+  updatePropertyStatus: async (id, status) => {
+    await updateDoc(doc(db, 'properties', id), { status });
+    get().addToast(`تم تحديث حالة العقار إلى ${status}`, 'success');
+  },
 
   setUser: (user) => set({ user }),
   setActiveTab: (tab) => set({ activeTab: tab }),
@@ -385,6 +433,11 @@ export const useStore = create<AppState>((set, get) => ({
     }
   },
   setViewMode: (mode) => set({ viewMode: mode }),
+  toggleTheme: () => {
+    const newTheme = get().theme === 'light' ? 'dark' : 'light';
+    set({ theme: newTheme });
+    localStorage.setItem('ejar-theme', newTheme);
+  },
   addComment: async (propertyId, comment) => {
     try {
       const user = get().user;
@@ -599,9 +652,11 @@ export const useStore = create<AppState>((set, get) => ({
         // Listen to user profile
         const unsubUser = onSnapshot(doc(db, 'users', firebaseUser.uid), (doc) => {
           if (doc.exists()) {
+            const userData = doc.data() as User;
             set(state => ({ 
               user: { 
-                ...(doc.data() as User), 
+                ...userData, 
+                isAdmin: firebaseUser.email === 'zqbq099@gmail.com',
                 notifications: state.user?.notifications || [],
                 transactions: state.user?.transactions || []
               } 
